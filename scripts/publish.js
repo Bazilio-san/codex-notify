@@ -9,6 +9,7 @@ const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 const packagePath = path.join(projectRoot, 'package.json');
 const args = new Set(process.argv.slice(2));
 const noBump = args.has('--no-bump') || args.has('-n');
+const npmCliPath = process.env.npm_execpath;
 
 if (args.has('--help') || args.has('-h')) {
   console.log(`Использование: npm run release -- [--no-bump|-n]
@@ -32,9 +33,9 @@ function main() {
   }
 
   requireVersionAvailable(packageData.name, version);
-  run('npm', ['test'], { inherit: true });
-  run('npm', ['run', 'check'], { inherit: true });
-  run('npm', ['pack', '--dry-run'], { inherit: true });
+  runNpm(['test'], { inherit: true });
+  runNpm(['run', 'check'], { inherit: true });
+  runNpm(['pack', '--dry-run'], { inherit: true });
 
   if (!noBump) {
     run('git', ['add', 'package.json']);
@@ -47,7 +48,7 @@ function main() {
 
   try {
     run('git', ['push', 'origin', 'master'], { inherit: true });
-    run('npm', ['publish', '--access', 'public'], { inherit: true });
+    runNpm(['publish', '--access', 'public'], { inherit: true });
     run('git', ['push', 'origin', tag], { inherit: true });
   } catch (error) {
     run('git', ['tag', '-d', tag], { allowFailure: true });
@@ -71,7 +72,7 @@ function requireCleanTree() {
 }
 
 function requireNpmAuthentication() {
-  const account = run('npm', ['whoami'], { allowFailure: true });
+  const account = runNpm(['whoami'], { allowFailure: true });
   if (!account) {
     fail('npm не подтвердил учётную запись. Выполните npm login и повторите публикацию.');
   }
@@ -79,7 +80,7 @@ function requireNpmAuthentication() {
 }
 
 function requireVersionAvailable(name, version) {
-  const published = run('npm', ['view', `${name}@${version}`, 'version'], { allowFailure: true });
+  const published = runNpm(['view', `${name}@${version}`, 'version'], { allowFailure: true });
   if (published === version) {
     fail(`Версия ${name}@${version} уже опубликована в npm.`);
   }
@@ -109,6 +110,13 @@ function bumpPatch(version) {
     fail(`Версия ${version} не соответствует формату major.minor.patch.`);
   }
   return `${match[1]}.${match[2]}.${Number(match[3]) + 1}`;
+}
+
+function runNpm(commandArgs, options = {}) {
+  if (!npmCliPath) {
+    fail('Путь к npm не определён. Запустите сценарий через npm run release.');
+  }
+  return run(process.execPath, [npmCliPath, ...commandArgs], options);
 }
 
 function run(command, commandArgs, options = {}) {

@@ -1,6 +1,6 @@
 {
   "name": "@bazilio-san/codex-notify",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Telegram notifications when a Codex turn completes",
   "type": "module",
   "main": "src/notifier.js",
@@ -16,7 +16,8 @@
   "scripts": {
     "test": "node --test",
     "check": "node --check bin/cli.js && node --check src/config.js && node --check src/notifier.js",
-    "release": "node scripts/publish.js"
+    "release": "node scripts/publish.js",
+    "release:current": "node scripts/publish.js -n"
   },
   "engines": {
     "node": ">=18"

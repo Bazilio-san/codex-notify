@@ -87,4 +87,4 @@ npm run release
 ```
 
 Чтобы выпустить уже указанную в `package.json` версию без повышения номера, используется команда
-`npm run release -- --no-bump`.
+`npm run release:current`.
