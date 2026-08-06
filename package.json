@@ -1,6 +1,6 @@
 {
   "name": "codex-notify",
-  "version": "1.0.0",
+  "version": "1.0.4",
   "description": "Telegram notifications when a Codex turn completes",
   "type": "module",
   "main": "src/notifier.js",
