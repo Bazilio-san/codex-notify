@@ -1,9 +1,10 @@
 import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import { deliver } from './channels.js';
 import { loadConfig } from './config.js';
 import { loadState, saveState } from './state.js';
-import { isSubagentThread } from './session-source.js';
+import { isStoppedTurn } from './session-source.js';
 import { deleteTelegramMessage, escapeHtml, sendTelegramMessage, truncateText } from './telegram.js';
 import { showWindowsNotification } from './windows.js';
 
@@ -16,9 +17,12 @@ export async function notify(rawEvent) {
   }
 
   try {
-    if (await isSubagentThread(event['thread-id'])) return;
+    // Codex can start the next goal turn immediately after emitting a completion.
+    await delay(1500);
+    if (!await isStoppedTurn(event['thread-id'], event['turn-id'])) return;
   } catch (error) {
-    debug(config, `Could not identify the thread source: ${error.message}`);
+    debug(config, `Could not confirm the end of the turn: ${error.message}`);
+    return;
   }
 
   await deliver(config, () => notifyTelegram(config, event), () => {

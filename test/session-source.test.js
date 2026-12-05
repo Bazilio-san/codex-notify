@@ -4,21 +4,37 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
-import { isSubagentThread } from '../src/session-source.js';
+import { isStoppedTurn } from '../src/session-source.js';
 
-test('only confirmed subagent rollouts suppress completion notifications', async (t) => {
+test('a completion is delivered only while its user turn is still the latest stopped turn', async (t) => {
   const home = await fs.mkdtemp(path.join(os.tmpdir(), 'codex-session-'));
   t.after(() => fs.rm(home, { recursive: true, force: true }));
   const id = '01a24140-0808-7973-b80f-03e667291be5';
   const dir = path.join(home, 'sessions', '2026', '12', '04');
   await fs.mkdir(dir, { recursive: true });
   const file = path.join(dir, `rollout-2026-12-04T16-30-45-${id}.jsonl`);
-  assert.equal(await isSubagentThread(id, home), false);
-  const meta = { id, source: { subagent: { thread_spawn: { depth: 1 } } } };
-  const writeMeta = () => fs.writeFile(file, JSON.stringify({ type: 'session_meta', payload: meta }));
-  await writeMeta();
-  assert.equal(await isSubagentThread(id, home), true);
+  const stopped = () => isStoppedTurn(id, 'first', home);
+  assert.equal(await stopped(), false);
+  const meta = { id, source: 'cli', thread_source: 'user' };
+  const events = [{ type: 'session_meta', payload: meta }];
+  const write = () => fs.writeFile(file, events.map((row) => JSON.stringify(row)).join('\n'));
+  const add = (type, turn_id) => events.push({ type: 'event_msg', payload: { type, turn_id } });
+  add('task_started', 'first');
+  await write();
+  assert.equal(await stopped(), false);
+  add('task_complete', 'first');
+  events.push({ type: 'padding', payload: 'x'.repeat(70000) });
+  await write();
+  assert.equal(await stopped(), true);
+  meta.source = { subagent: { thread_spawn: { depth: 1 } } };
+  await write();
+  assert.equal(await stopped(), false);
   meta.source = 'cli';
-  await writeMeta();
-  assert.equal(await isSubagentThread(id, home), false);
+  add('task_started', 'continuation');
+  await write();
+  assert.equal(await stopped(), false);
+  add('task_complete', 'continuation');
+  await write();
+  assert.equal(await stopped(), false);
+  assert.equal(await isStoppedTurn(id, 'continuation', home), true);
 });

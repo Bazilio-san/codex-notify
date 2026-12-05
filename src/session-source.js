@@ -1,5 +1,5 @@
 import { createReadStream } from 'node:fs';
-import { readdir } from 'node:fs/promises';
+import { open, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 
@@ -24,8 +24,10 @@ async function findRollout(directory, suffix) {
   }
 }
 
-export async function isSubagentThread(threadId, home = getCodexHome()) {
-  if (typeof threadId !== 'string' || !/^[\da-f-]{36}$/i.test(threadId)) return false;
+export async function isStoppedTurn(threadId, turnId, home = getCodexHome()) {
+  if (typeof turnId !== 'string' || !turnId || typeof threadId !== 'string' || !/^[\da-f-]{36}$/i.test(threadId)) {
+    return false;
+  }
   const suffix = `-${threadId}.jsonl`;
   const file = await findRollout(path.join(home, 'sessions'), suffix)
     ?? await findRollout(path.join(home, 'archived_sessions'), suffix);
@@ -35,10 +37,37 @@ export async function isSubagentThread(threadId, home = getCodexHome()) {
   try {
     for await (const line of createInterface({ input, crlfDelay: Infinity })) {
       const { type, payload } = JSON.parse(line);
-      return type === 'session_meta' && payload?.id === threadId && payload.source?.subagent != null;
+      if (type !== 'session_meta' || payload?.id !== threadId || payload.source?.subagent != null ||
+          (payload.thread_source && payload.thread_source !== 'user')) return false;
+      break;
+    }
+  } finally {
+    input.destroy();
+  }
+
+  // Long-running goals can have very large rollouts. Usually the last block contains the latest lifecycle event.
+  const handle = await open(file, 'r');
+  try {
+    const { size } = await handle.stat();
+    for (let length = Math.min(size, 65536); length > 0; length = Math.min(size, length * 2)) {
+      const start = size - length;
+      const buffer = Buffer.alloc(length);
+      const { bytesRead } = await handle.read(buffer, 0, length, start);
+      if (bytesRead !== length) return false;
+      const lines = buffer.toString('utf8').trimEnd().split('\n');
+      if (start) lines.shift();
+      for (let index = lines.length - 1; index >= 0; index--) {
+        const { type, payload } = JSON.parse(lines[index]);
+        if (type !== 'event_msg') continue;
+        if (payload.type === 'task_started' || payload.type === 'turn_aborted') return false;
+        if (payload.type === 'task_complete') {
+          return payload.turn_id === turnId && (!payload.root_turn_id || payload.root_turn_id === turnId);
+        }
+      }
+      if (!start) break;
     }
     return false;
   } finally {
-    input.destroy();
+    await handle.close();
   }
 }
