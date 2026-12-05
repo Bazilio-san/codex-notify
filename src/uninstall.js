@@ -11,5 +11,5 @@ export async function uninstall() {
   } else {
     console.log('Настройка codex-notify не найдена, поэтому изменять конфигурацию Codex не потребовалось.');
   }
-  console.log(`Настройки Telegram сохранены в ${getConfigPath()}, чтобы их можно было использовать повторно.`);
+  console.log(`Настройки уведомлений сохранены в ${getConfigPath()}, чтобы их можно было использовать повторно.`);
 }

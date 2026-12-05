@@ -1,22 +1,26 @@
 import path from 'node:path';
 
+import { deliver } from './channels.js';
 import { loadConfig } from './config.js';
 import { loadState, saveState } from './state.js';
 import { deleteTelegramMessage, escapeHtml, sendTelegramMessage, truncateText } from './telegram.js';
+import { showWindowsNotification } from './windows.js';
 
 export async function notify(rawEvent) {
   const config = loadConfig();
-  if (!config.telegram.enabled || !config.telegram.token || !config.telegram.chatId) {
-    debug(config, 'Уведомление пропущено, потому что Telegram не настроен или отключён.');
-    return;
-  }
-
   const event = parseEvent(rawEvent);
   if (event.type !== 'agent-turn-complete') {
     debug(config, `Событие ${event.type || 'без типа'} не требует уведомления.`);
     return;
   }
 
+  await deliver(config, () => notifyTelegram(config, event), () => {
+    const cwd = event.cwd || process.cwd();
+    return showWindowsNotification('Codex завершил работу', `Проект: ${path.basename(cwd) || cwd}`);
+  });
+}
+
+async function notifyTelegram(config, event) {
   const state = loadState();
   await deleteExpiredMessages(config, state);
   const sent = await sendTelegramMessage(config, formatNotification(event, config));

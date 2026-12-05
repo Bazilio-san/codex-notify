@@ -4,6 +4,7 @@ import path from 'node:path';
 import { getConfigPath } from './paths.js';
 
 export const DEFAULT_CONFIG = Object.freeze({
+  windows: { enabled: false },
   telegram: {
     enabled: true,
     token: '',
@@ -27,6 +28,7 @@ export function loadConfig(configPath = getConfigPath()) {
   const config = {
     ...DEFAULT_CONFIG,
     ...stored,
+    windows: { ...DEFAULT_CONFIG.windows, ...stored.windows },
     telegram: {
       ...DEFAULT_CONFIG.telegram,
       ...stored.telegram,
@@ -44,6 +46,9 @@ export function saveConfig(config, configPath = getConfigPath()) {
 
 function applyEnvironment(config) {
   const env = process.env;
+  if (env.CODEX_NOTIFY_WINDOWS !== undefined) {
+    config.windows.enabled = parseBoolean(env.CODEX_NOTIFY_WINDOWS);
+  }
   if (env.CODEX_NOTIFY_TELEGRAM_TOKEN !== undefined) {
     config.telegram.token = env.CODEX_NOTIFY_TELEGRAM_TOKEN;
   }
