@@ -57,11 +57,11 @@ async function readTelegramResponse(response) {
   try {
     return await response.json();
   } catch {
-    return { ok: false, description: 'Telegram вернул ответ, который не является JSON.' };
+    return { ok: false, description: 'Telegram returned a response that could not be parsed as JSON.' };
   }
 }
 
 function formatTelegramError(status, result) {
-  const description = result.description || 'Telegram не сообщил подробности ошибки.';
-  return `Telegram API вернул код HTTP ${status}: ${description}`;
+  const description = result.description || 'Telegram did not provide error details.';
+  return `The Telegram API returned HTTP ${status}: ${description}`;
 }

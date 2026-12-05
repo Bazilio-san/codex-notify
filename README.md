@@ -1,51 +1,48 @@
 # codex-notify
 
-`codex-notify` сообщает о завершении хода Codex через Telegram, системные уведомления Windows или оба канала сразу.
-Codex сам запускает уведомитель через пользовательский параметр `notify`.
+Get a notification when Codex finishes a turn. Choose Telegram, Windows desktop notifications, or both. Codex launches
+the notifier using the `notify` setting in its configuration file.
 
-В Windows уведомление показывает название проекта. В Telegram оно также содержит запрос и последний ответ Codex.
-По умолчанию бот удаляет свои сообщения старше 24 часов при следующей отправке.
+Windows notifications show the project name. Telegram messages also include your prompt and the final Codex response.
+By default, the bot deletes its messages older than 24 hours the next time it sends a notification.
 
-## Требования
+## Requirements
 
-- Node.js 18 или новее.
-- Установленный Codex CLI.
-- Для системных уведомлений запускайте Codex в Windows с доступным Windows PowerShell.
-- Для Telegram создайте бота через [@BotFather](https://t.me/BotFather) и отправьте ему любое сообщение.
+- Node.js 18 or later and the Codex command-line interface (CLI).
+- For desktop notifications, run Codex on Windows with Windows PowerShell available.
+- For Telegram, create a bot with [@BotFather](https://t.me/BotFather) and send your bot a message before setup.
 
-## Установка
+## Installation
 
-Установите пакет и запустите мастер настройки следующими командами.
+Install the package and start the setup wizard.
 
 ```bash
 npm install -g @bazilio-san/codex-notify
 codex-notify install
 ```
 
-Мастер сохранит выбор в `~/.codex/codex-notify.config.json`, добавит команду в пользовательский
-`~/.codex/config.toml` и отправит пробное сообщение. Если Codex уже открыт, после установки его следует перезапустить.
+The wizard saves your preferences to `~/.codex/codex-notify.config.json`, registers the notification command in
+`~/.codex/config.toml`, and sends a test notification. Restart Codex if it was already running during setup.
 
-## Как включить уведомления Windows
+## Enable Windows notifications
 
-Если Telegram уже настроен, запустите мастер повторно командой `codex-notify install`. При запуске из локальной
-копии проекта выполните `node .\bin\cli.js install` в PowerShell из каталога, где находится этот README.
+Run `codex-notify install` to choose your channels, even if you have already set up Telegram. From a local checkout,
+run `node .\bin\cli.js install` in PowerShell from the project root.
 
-- Выберите пункт **2**, чтобы получать системные уведомления Windows. Для этого варианта достаточно встроенного
-  Windows PowerShell.
-- Выберите пункт **3**, чтобы получать уведомления и в Windows, и в Telegram. Когда мастер попросит токен бота,
-  нажмите Enter, чтобы использовать сохранённое значение.
-- Выберите пункт **1**, если в дальнейшем захотите получать сообщения только в Telegram.
+- Select **1** for Telegram only.
+- Select **2** for Windows desktop notifications only. The built-in Windows PowerShell is sufficient.
+- Select **3** for both channels. Press Enter at the Telegram bot token prompt to keep your saved token.
 
-Чтобы проверить выбранные каналы, выполните следующую команду. Если вы запускаете уведомитель из локальной копии
-проекта, используйте `node .\bin\cli.js test`.
+To send another test notification to your selected channels, run the command below. From a local checkout, use
+`node .\bin\cli.js test`.
 
 ```bash
 codex-notify test
 ```
 
-## Настройка
+## Configuration
 
-Файл `~/.codex/codex-notify.config.json` имеет следующий формат:
+The following example shows a Telegram configuration in `~/.codex/codex-notify.config.json`.
 
 ```json
 {
@@ -63,45 +60,43 @@ codex-notify test
 }
 ```
 
-Переменные окружения имеют приоритет над файлом настроек:
+Environment variables override the corresponding settings in the configuration file.
 
-- `CODEX_NOTIFY_TELEGRAM_TOKEN` задаёт токен бота.
-- `CODEX_NOTIFY_TELEGRAM_CHAT_ID` задаёт идентификатор личного чата или группы.
-- `CODEX_NOTIFY_TELEGRAM=0` временно отключает отправку в Telegram.
-- `CODEX_NOTIFY_WINDOWS=1` включает системные уведомления Windows, а значение `0` отключает их.
-- `CODEX_NOTIFY_INCLUDE_LAST_MESSAGE=0` скрывает последний ответ Codex.
-- `CODEX_NOTIFY_DEBUG=1` добавляет идентификатор диалога и выводит диагностические сообщения.
+- `CODEX_NOTIFY_TELEGRAM_TOKEN` sets the bot token.
+- `CODEX_NOTIFY_TELEGRAM_CHAT_ID` sets the ID of the private chat or group.
+- `CODEX_NOTIFY_TELEGRAM=0` disables Telegram messages.
+- `CODEX_NOTIFY_WINDOWS=1` enables Windows desktop notifications. Set it to `0` to disable them.
+- `CODEX_NOTIFY_INCLUDE_LAST_MESSAGE=0` omits the final Codex response from Telegram messages.
+- `CODEX_NOTIFY_DEBUG=1` includes the thread ID in Telegram messages and enables diagnostic output.
 
-Значение `deleteAfterHours: 0` отключает автоматическое удаление старых сообщений.
+Set `deleteAfterHours` to `0` to turn off automatic deletion of older Telegram messages.
 
-## Удаление
+## Uninstall
 
 ```bash
 codex-notify uninstall
 npm uninstall -g @bazilio-san/codex-notify
 ```
 
-Первая команда удаляет только созданную пакетом строку `notify` из конфигурации Codex. Настройки каналов сохраняются,
-чтобы повторная установка не требовала вводить их заново.
+The first command removes the package's `notify` entry from the Codex configuration and keeps your channel settings
+for future installations.
 
-## Ограничения Codex
+## Supported Codex events
 
-Внешний параметр `notify` сейчас вызывается для события `agent-turn-complete`, то есть после завершения хода агента.
-Запрос разрешения или ожидание дополнительного ответа обрабатываются встроенными уведомлениями интерфейса Codex и не
-передаются этому уведомителю.
+The notifier handles `agent-turn-complete`, which Codex emits at the end of a turn. The Codex interface handles
+approval requests and prompts for additional input through its own notifications.
 
-## Лицензия
+## License
 
 MIT
 
-## Публикация
+## Publishing
 
-Выпуск выполняется из чистой ветки `master`. Сценарий повышает номер исправления, запускает проверки, создаёт
-коммит и тег, отправляет ветку в GitHub, а затем публикует пакет с открытым доступом:
+Run the release script from a clean `master` branch. It increments the patch version, runs the checks, creates a
+commit and tag, pushes them to GitHub, and publishes the package to npm with public access.
 
 ```bash
 npm run release
 ```
 
-Чтобы выпустить уже указанную в `package.json` версию без повышения номера, используется команда
-`npm run release:current`.
+To publish the version already specified in `package.json`, run `npm run release:current`.

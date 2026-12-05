@@ -17,16 +17,16 @@ export async function install() {
       config.telegram.enabled = true;
     }
     if (!config.telegram.enabled) return;
-    console.log('Создайте бота через @BotFather и отправьте этому боту любое сообщение до продолжения.\n');
+    console.log('Create a bot with @BotFather and send it a message before continuing.\n');
 
-    config.telegram.token = await askRequired(prompt, 'Введите токен Telegram-бота', config.telegram.token);
+    config.telegram.token = await askRequired(prompt, 'Enter your Telegram bot token', config.telegram.token);
     const detectedChatId = await tryFindChatId(config.telegram.token);
     if (detectedChatId) {
-      console.log(`Telegram-чат найден автоматически: ${detectedChatId}`);
+      console.log(`Found Telegram chat: ${detectedChatId}`);
     }
     config.telegram.chatId = detectedChatId || (await askRequired(
       prompt,
-      'Введите идентификатор Telegram-чата',
+      'Enter your Telegram chat ID',
       config.telegram.chatId,
     ));
   });
@@ -34,24 +34,24 @@ export async function install() {
   saveConfig(config);
   const cliPath = fileURLToPath(new URL('../bin/cli.js', import.meta.url));
   registerNotify(createNotifyCommand(cliPath));
-  console.log(`\nНастройки уведомлений сохранены в ${getConfigPath()}.`);
-  console.log(`Команда уведомителя добавлена в ${getCodexConfigPath()}.`);
+  console.log(`\nSaved notification settings to ${getConfigPath()}.`);
+  console.log(`Registered the notification command in ${getCodexConfigPath()}.`);
   await testNotification(config);
-  console.log('Перезапустите Codex, если он уже был открыт.');
+  console.log('Restart Codex if it is already running.');
 }
 
 async function chooseChannels(prompt, config) {
   const current = config.windows.enabled ? (config.telegram.enabled ? '3' : '2') : '1';
-  console.log('Выберите, куда Codex будет отправлять уведомления.');
-  console.log('1. В Telegram\n2. В центр уведомлений Windows\n3. В Telegram и Windows');
+  console.log('Where should Codex send notifications?');
+  console.log('1. Telegram\n2. Windows Notification Center\n3. Telegram and Windows');
   while (true) {
-    const choice = (await prompt.question(`Введите номер или нажмите Enter для выбора ${current}: `)).trim() || current;
+    const choice = (await prompt.question(`Enter a number or press Enter to select ${current}: `)).trim() || current;
     if (['1', '2', '3'].includes(choice)) {
       config.telegram.enabled = choice !== '2';
       config.windows.enabled = choice !== '1';
       return;
     }
-    console.log('Введите число от 1 до 3.');
+    console.log('Enter a number from 1 to 3.');
   }
 }
 
@@ -59,7 +59,7 @@ async function tryFindChatId(token) {
   try {
     return await findChatId(token);
   } catch (error) {
-    console.warn(`Не удалось определить Telegram-чат автоматически: ${error.message}`);
+    console.warn(`Could not detect the Telegram chat: ${error.message}`);
     return '';
   }
 }

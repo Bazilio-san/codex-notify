@@ -12,9 +12,9 @@ const noBump = args.has('--no-bump') || args.has('-n');
 const npmCliPath = process.env.npm_execpath;
 
 if (args.has('--help') || args.has('-h')) {
-  console.log(`Использование: npm run release -- [--no-bump|-n]
+  console.log(`Usage: npm run release -- [--no-bump|-n]
 
-  --no-bump, -n  Опубликовать текущую версию без повышения номера исправления.`);
+  --no-bump, -n  Publish the current version without incrementing the patch number.`);
   process.exit(0);
 }
 
@@ -29,7 +29,7 @@ function main() {
   const version = noBump ? packageData.version : bumpPatch(packageData.version);
   if (!noBump) {
     setVersion(version);
-    console.log(`Версия повышена: ${packageData.version} -> ${version}.`);
+    console.log(`Updated the version from ${packageData.version} to ${version}.`);
   }
 
   requireVersionAvailable(packageData.name, version);
@@ -55,34 +55,34 @@ function main() {
     throw error;
   }
 
-  console.log(`Готово: ${packageData.name}@${version} опубликован, тег ${tag} отправлен в GitHub.`);
+  console.log(`Published ${packageData.name}@${version} and pushed tag ${tag} to GitHub.`);
 }
 
 function requireBranch(expected) {
   const branch = run('git', ['branch', '--show-current']);
   if (branch !== expected) {
-    fail(`Публикация разрешена только из ветки ${expected}; текущая ветка: ${branch || 'не определена'}.`);
+    fail(`Switch to ${expected} before publishing. Current branch: ${branch || '(unknown)'}.`);
   }
 }
 
 function requireCleanTree() {
   if (run('git', ['status', '--porcelain'])) {
-    fail('Перед публикацией необходимо закоммитить или убрать все изменения рабочей папки.');
+    fail('Commit or stash your working tree changes before publishing.');
   }
 }
 
 function requireNpmAuthentication() {
   const account = runNpm(['whoami'], { allowFailure: true });
   if (!account) {
-    fail('npm не подтвердил учётную запись. Выполните npm login и повторите публикацию.');
+    fail('Could not verify your npm account. Run npm login and try publishing again.');
   }
-  console.log(`Публикация выполняется от имени npm-пользователя ${account}.`);
+  console.log(`Publishing as npm user ${account}.`);
 }
 
 function requireVersionAvailable(name, version) {
   const published = runNpm(['view', `${name}@${version}`, 'version'], { allowFailure: true });
   if (published === version) {
-    fail(`Версия ${name}@${version} уже опубликована в npm.`);
+    fail(`${name}@${version} has already been published to npm.`);
   }
 }
 
@@ -90,7 +90,7 @@ function requireTagAvailable(tag) {
   const localTag = run('git', ['tag', '--list', tag]);
   const remoteTag = run('git', ['ls-remote', '--tags', 'origin', `refs/tags/${tag}`]);
   if (localTag || remoteTag) {
-    fail(`Тег ${tag} уже существует. Выберите другую версию пакета.`);
+    fail(`Tag ${tag} already exists. Choose another package version.`);
   }
 }
 
@@ -107,14 +107,14 @@ function setVersion(version) {
 function bumpPatch(version) {
   const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version);
   if (!match) {
-    fail(`Версия ${version} не соответствует формату major.minor.patch.`);
+    fail(`Version ${version} must use the major.minor.patch format.`);
   }
   return `${match[1]}.${match[2]}.${Number(match[3]) + 1}`;
 }
 
 function runNpm(commandArgs, options = {}) {
   if (!npmCliPath) {
-    fail('Путь к npm не определён. Запустите сценарий через npm run release.');
+    fail('Could not locate npm. Run this script with npm run release.');
   }
   return run(process.execPath, [npmCliPath, ...commandArgs], options);
 }
@@ -133,7 +133,7 @@ function run(command, commandArgs, options = {}) {
       return '';
     }
     const detail = error.stderr?.toString().trim();
-    fail(detail || `Команда ${command} завершилась с ошибкой.`);
+    fail(detail || `Command ${command} failed.`);
   }
 }
 

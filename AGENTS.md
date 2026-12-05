@@ -74,12 +74,12 @@ Exceptions: URLs, code blocks, tables — no wrap.
 ### Visual line breaks in lists and legends
 
 When a sentence introduces a set of short parallel items (a legend, a status key, an enumeration of short clauses —
-e.g. `Обозначения:`, `Стек:`), render each item on its own visual line instead of running them together on one line:
+e.g. `Legend:`, `Stack:`), render each item on its own visual line instead of running them together on one line:
 
-- Put the introducing phrase (`Обозначения:`) on its own line, ended with a hard break.
+- Put the introducing phrase (`Legend:`) on its own line, ended with a hard break.
 - Put each item on its own line, each ended with a Markdown hard break.
-- Inside a bullet or paragraph, a labeled sub-clause (`**Осознанно отложено:** …`, `**Why:** …`, `**How to apply:** …`)
-  starts on a new visual line: end the preceding line with a hard break so the label is not glued to the prior sentence.
+- Start labeled sub-clauses such as `**Intentionally deferred:** …`, `**Why:** …`, and `**How to apply:** …` on a new
+  visual line. End the preceding line with a hard break so the label is not glued to the prior sentence.
 
 The hard break is a trailing backslash `\` — use it as the default, because it is visible in the source and survives
 editors that trim trailing whitespace. Two trailing spaces are an equivalent fallback. These hard-broken lines are
@@ -97,7 +97,7 @@ template-literal contents untouched, which is exactly why they replace `+` wrapp
 
 ## Updating documentation
 
-When I say "скорректируй документацию", "актуализируй доку", "отрази в документации" (or any equivalent request to
+When I say "revise the documentation", "update the docs", "document this change" (or any equivalent request to
 update the docs), reflect the changes in the `docs/` following the principles in `docs/documentation-principles.md`.
 
 Read `docs/documentation-principles.md` first and apply its rules to whatever you write.
@@ -106,31 +106,31 @@ Read `docs/documentation-principles.md` first and apply its rules to whatever yo
 
 When you produce a prompt-plan (an implementation plan written as a prompt for an executor, human or agent):
 
-- **Open with `## Суть`, and put nothing above it.** The very first section under the `# ` title — ahead of the
-  note to the executor, ahead of any description of how the system works today — is `## Суть`: a plain-language
+- **Open with `## Overview`, and put nothing above it.** The very first section under the `# ` title — ahead of the
+  note to the executor, ahead of any description of how the system works today — is `## Overview`: a plain-language
   block that tells a NON-PROGRAMMER what this plan changes and why. Everything technical — the state of the system
   today, the code map, the contract, the stages — starts only after it.
 
   **Structure it; never write a wall of text.** Break the block into short subsections with `### ` headings, in
   this order, using the ones that carry meaning for this plan and dropping the rest:\
-  `### Проблема` — what hurts today, from the person's point of view.\
-  `### Текущее состояние` — how it behaves now, only where that is needed to see the problem.\
-  `### Решение` — what we do about it, in one or two sentences per idea.\
-  `### Как будет` — what a person will see or be able to do once the plan is carried out.
+  `### Problem` — what hurts today, from the person's point of view.\
+  `### Current behavior` — how it behaves now, only where that is needed to see the problem.\
+  `### Solution` — what we do about it, in one or two sentences per idea.\
+  `### Expected outcome` — what a person will see or be able to do once the plan is carried out.
 
   Inside each subsection: short paragraphs of one to three sentences, a blank line whenever a new thought starts,
   and bullet lists for any enumeration. One long unbroken paragraph is a defect — the reader must be able to scan
   the block, not decipher it.
 
-  Nothing technical belongs in `## Суть`: no file paths, no function, field or flag names, no protocol,
+  Nothing technical belongs in `## Overview`: no file paths, no function, field or flag names, no protocol,
   specification or standard names, no abbreviation left unexpanded. If a term truly cannot be avoided, explain it in
   plain words in the same sentence. The test to apply: a reader must be able to decide whether this plan is worth
   doing without opening a single source file.
 
-  The register to aim for: "Сегодня человек нажимает кнопку прямо в карточке, но бот об этом не узнаёт. На
-  следующий вопрос он отвечает по устаревшей картине и уверенно описывает то, чего уже нет." Not one file name in
+  The register to aim for: "A user clicks a button on the card, but the bot never sees the action. When the user
+  asks another question, the bot confidently describes something that no longer exists." Not one file name in
   it, and it still says exactly what changes.
-- **The note to the executor lives under `## Исполнителю (LLM)`**, immediately after `## Суть`. It carries the
+- **The note to the executor lives under `## Executor instructions (LLM)`**, immediately after `## Overview`. It carries
   standing instructions for whoever carries the plan out — ticking the checklist, asking when a fork is not
   covered, and anything else the executor must keep in mind for the whole run.
 - **Always include a checklist** of implementation stages, each item a `- [ ]` checkbox grouped by stage.

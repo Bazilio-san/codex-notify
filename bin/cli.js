@@ -31,7 +31,7 @@ async function main() {
         await notify(command);
         break;
       }
-      console.error(`Неизвестная команда: ${command}`);
+      console.error(`Unknown command: ${command}`);
       printHelp();
       process.exitCode = 1;
   }
@@ -42,13 +42,13 @@ function looksLikeCodexEvent(value) {
 }
 
 function printHelp() {
-  console.log(`Использование: codex-notify <команда>
+  console.log(`Usage: codex-notify <command>
 
-Команды:
-  install    Выбрать каналы уведомлений и подключить их к Codex
-  test       Отправить пробное уведомление
-  uninstall  Отключить уведомитель от Codex, сохранив его настройки
-  --help     Показать эту справку`);
+Commands:
+  install    Choose notification channels and connect them to Codex
+  test       Send a test notification
+  uninstall  Disconnect from Codex and keep your notification settings
+  --help     Show this help message`);
 }
 
 main().catch((error) => {

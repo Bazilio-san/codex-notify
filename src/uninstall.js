@@ -7,9 +7,9 @@ export async function uninstall() {
   const cliPath = fileURLToPath(new URL('../bin/cli.js', import.meta.url));
   const removed = unregisterNotify(createNotifyCommand(cliPath));
   if (removed) {
-    console.log(`Уведомитель отключён в ${getCodexConfigPath()}.`);
+    console.log(`Removed the notification command from ${getCodexConfigPath()}.`);
   } else {
-    console.log('Настройка codex-notify не найдена, поэтому изменять конфигурацию Codex не потребовалось.');
+    console.log('Codex has no registered codex-notify command.');
   }
-  console.log(`Настройки уведомлений сохранены в ${getConfigPath()}, чтобы их можно было использовать повторно.`);
+  console.log(`Your notification settings are available in ${getConfigPath()} for future use.`);
 }

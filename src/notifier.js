@@ -10,13 +10,13 @@ export async function notify(rawEvent) {
   const config = loadConfig();
   const event = parseEvent(rawEvent);
   if (event.type !== 'agent-turn-complete') {
-    debug(config, `Событие ${event.type || 'без типа'} не требует уведомления.`);
+    debug(config, `Skipping event with type ${event.type || '(unspecified)'}.`);
     return;
   }
 
   await deliver(config, () => notifyTelegram(config, event), () => {
     const cwd = event.cwd || process.cwd();
-    return showWindowsNotification('Codex завершил работу', `Проект: ${path.basename(cwd) || cwd}`);
+    return showWindowsNotification('Codex finished its turn', `Project: ${path.basename(cwd) || cwd}`);
   });
 }
 
@@ -30,12 +30,12 @@ async function notifyTelegram(config, event) {
 
 export function parseEvent(rawEvent) {
   if (!rawEvent) {
-    throw new Error('Codex не передал данные события.');
+    throw new Error('Codex did not provide event data.');
   }
   try {
     return JSON.parse(rawEvent);
   } catch (error) {
-    throw new Error(`Codex передал некорректный JSON события: ${error.message}`);
+    throw new Error(`Codex provided invalid JSON for the event: ${error.message}`);
   }
 }
 
@@ -44,16 +44,16 @@ export function formatNotification(event, config) {
   const project = path.basename(cwd) || cwd;
   const input = Array.isArray(event['input-messages']) ? event['input-messages'].join('\n') : '';
   const response = config.telegram.includeLastMessage ? event['last-assistant-message'] || '' : '';
-  const lines = [`✅ <b>Codex завершил работу</b>`, `<b>Проект:</b> <code>${escapeHtml(project)}</code>`];
+  const lines = [`✅ <b>Codex finished its turn</b>`, `<b>Project:</b> <code>${escapeHtml(project)}</code>`];
 
   if (input) {
-    lines.push('', '<b>Задача:</b>', escapeHtml(truncateText(input, 900)));
+    lines.push('', '<b>Task:</b>', escapeHtml(truncateText(input, 900)));
   }
   if (response) {
-    lines.push('', '<b>Ответ:</b>', escapeHtml(truncateText(response, 2800)));
+    lines.push('', '<b>Response:</b>', escapeHtml(truncateText(response, 2800)));
   }
   if (config.debug) {
-    lines.push('', `<b>Диалог:</b> <code>${escapeHtml(event['thread-id'] || 'неизвестен')}</code>`);
+    lines.push('', `<b>Thread:</b> <code>${escapeHtml(event['thread-id'] || 'unknown')}</code>`);
   }
   return lines.join('\n');
 }

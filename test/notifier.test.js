@@ -26,7 +26,7 @@ test('formatNotification formats and escapes a Codex completion event', () => {
 });
 
 test('parseEvent rejects malformed JSON with a useful error', () => {
-  assert.throws(() => parseEvent('{bad'), /некорректный JSON/);
+  assert.throws(() => parseEvent('{bad'), /invalid JSON/);
 });
 
 test('Telegram helpers escape HTML and truncate long text', () => {

@@ -2,7 +2,7 @@ import readline from 'node:readline/promises';
 
 export async function withPrompts(callback) {
   if (!process.stdin.isTTY) {
-    throw new Error('Для первоначальной настройки запустите codex-notify install в интерактивном терминале.');
+    throw new Error('Run codex-notify install in an interactive terminal to set up notifications.');
   }
   const prompt = readline.createInterface({ input: process.stdin, output: process.stdout });
   try {
@@ -14,7 +14,7 @@ export async function withPrompts(callback) {
 
 export async function askRequired(prompt, question, currentValue = '') {
   while (true) {
-    const suffix = currentValue ? ' (нажмите Enter, чтобы сохранить текущее значение)' : '';
+    const suffix = currentValue ? ' (press Enter to keep the current value)' : '';
     const answer = (await prompt.question(`${question}${suffix}: `)).trim();
     if (answer) {
       return answer;
@@ -22,6 +22,6 @@ export async function askRequired(prompt, question, currentValue = '') {
     if (currentValue) {
       return currentValue;
     }
-    console.log('Значение не может быть пустым.');
+    console.log('Enter a value to continue.');
   }
 }

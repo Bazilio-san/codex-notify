@@ -21,7 +21,7 @@ export function loadConfig(configPath = getConfigPath()) {
     stored = JSON.parse(fs.readFileSync(configPath, 'utf8'));
   } catch (error) {
     if (error.code !== 'ENOENT') {
-      throw new Error(`Не удалось прочитать настройки ${configPath}: ${error.message}`);
+      throw new Error(`Could not read settings from ${configPath}: ${error.message}`);
     }
   }
 
