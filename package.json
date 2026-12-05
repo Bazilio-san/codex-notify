@@ -1,6 +1,6 @@
 {
   "name": "@bazilio-san/codex-notify",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "description": "Windows and Telegram notifications when a Codex turn completes",
   "type": "module",
   "main": "src/notifier.js",

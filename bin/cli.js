@@ -2,6 +2,8 @@
 
 import { install } from '../src/install.js';
 import { notify } from '../src/notifier.js';
+import { notifyQuestion } from '../src/question.js';
+import { readFileSync } from 'node:fs';
 import { testNotification } from '../src/send-sample.js';
 import { uninstall } from '../src/uninstall.js';
 
@@ -9,6 +11,9 @@ const [command, ...args] = process.argv.slice(2);
 
 async function main() {
   switch (command) {
+    case 'question-hook':
+      await notifyQuestion(JSON.parse(readFileSync(0, 'utf8')));
+      break;
     case 'install':
       await install();
       break;

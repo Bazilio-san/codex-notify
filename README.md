@@ -83,8 +83,10 @@ for future installations.
 
 ## Supported Codex events
 
-The notifier handles `agent-turn-complete`, which Codex emits at the end of a turn. The Codex interface handles
-approval requests and prompts for additional input through its own notifications.
+Windows completion notifications show the project and the first line of your request. When Codex opens a question
+form, a separate Windows notification shows the project and the first 100 characters of the first question.
+Setup registers a `PreToolUse` hook for the question tools. Review and trust this hook using `/hooks` in Codex
+or Settings > Hooks in the desktop app. Existing installations can run setup again to register the hook.
 
 ## License
 

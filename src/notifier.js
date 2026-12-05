@@ -3,6 +3,7 @@ import path from 'node:path';
 import { deliver } from './channels.js';
 import { loadConfig } from './config.js';
 import { loadState, saveState } from './state.js';
+import { isSubagentThread } from './session-source.js';
 import { deleteTelegramMessage, escapeHtml, sendTelegramMessage, truncateText } from './telegram.js';
 import { showWindowsNotification } from './windows.js';
 
@@ -14,9 +15,20 @@ export async function notify(rawEvent) {
     return;
   }
 
+  try {
+    if (await isSubagentThread(event['thread-id'])) return;
+  } catch (error) {
+    debug(config, `Could not identify the thread source: ${error.message}`);
+  }
+
   await deliver(config, () => notifyTelegram(config, event), () => {
     const cwd = event.cwd || process.cwd();
-    return showWindowsNotification('Codex finished its turn', `Project: ${path.basename(cwd) || cwd}`);
+    const messages = event['input-messages'];
+    const request = Array.isArray(messages)
+      ? messages.findLast((message) => typeof message === 'string' && message.trim())
+      : '';
+    const task = request?.trim().split(/\r?\n/, 1)[0].trim();
+    return showWindowsNotification(path.basename(cwd) || cwd, truncateText(task || 'Ответ готов', 160));
   });
 }
 

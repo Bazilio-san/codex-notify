@@ -5,6 +5,7 @@ import { loadConfig, saveConfig } from './config.js';
 import { getCodexConfigPath, getConfigPath } from './paths.js';
 import { askRequired, withPrompts } from './prompt.js';
 import { testNotification } from './send-sample.js';
+import { configureQuestionHook } from './question-hook.js';
 import { findChatId } from './telegram.js';
 
 export async function install() {
@@ -34,6 +35,8 @@ export async function install() {
   saveConfig(config);
   const cliPath = fileURLToPath(new URL('../bin/cli.js', import.meta.url));
   registerNotify(createNotifyCommand(cliPath));
+  configureQuestionHook(cliPath, config.windows.enabled);
+  if (config.windows.enabled) console.log('Open /hooks in Codex and trust the question notification hook.');
   console.log(`\nSaved notification settings to ${getConfigPath()}.`);
   console.log(`Registered the notification command in ${getCodexConfigPath()}.`);
   await testNotification(config);
